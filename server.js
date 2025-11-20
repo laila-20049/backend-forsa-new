@@ -1,36 +1,26 @@
-const express = require("express");
+// server.js
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import { connectDB } from "./config/db.js";
+import authRoutes from "./routes/auth.js";
+import jobsRoutes from "./routes/jobs.js";
+import appsRoutes from "./routes/applications.js";
 
-const app = express()
+dotenv.config();
+connectDB();
 
-app.get("/hello", (req, res) => {
-    res.send("hello");
-})
+const app = express();
+app.use(cors({ origin: process.env.FRONTEND_URL || "*" }));
+app.use(express.json());
 
-app.get("/", (req, res) => {
-    res.send("hello in Forsa New");
-})
+// routes
+app.use("/api/auth", authRoutes);
+app.use("/api/jobs", jobsRoutes);
+app.use("/api/applications", appsRoutes);
 
-app.get("/N", (req, res) => {
-  let numbers = " ";
-     for (let i = 0; i <= 100; i++) {
-        numbers += i + "-";
-     }
-  //  res.send(`the numbers are: ${numbers}`);
-  //res.send(__dirname + "/views/numbrs.html");
-   res.sendFile(__dirname + "/views/numbrs.html");
-});
-app.get("/findSummation/:number1/:number2", (req, res) => {
-   const num1 = req.params.number1;
-    const num2 = req.params.number2;
-    console.log(req.params);
-    res.send(`the numbers summation is: ${num1} / ${num2}`);
-});
+// health
+app.get("/api/health", (req, res) => res.json({ ok: true }));
 
-app.put("/test", (req, res) => {
-    res.send("you visited test ");
-});
-
-app.listen(3000, () => {
-    console.log("I'm listening in port 3000");
-});
-
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => console.log(`Server running on ${PORT}`));
